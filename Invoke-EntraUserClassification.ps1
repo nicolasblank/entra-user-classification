@@ -1,8 +1,27 @@
 #Requires -Modules Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Identity.DirectoryManagement
+# Version 1.0
 
+<#
+.SYNOPSIS
+    Classifies Entra ID users and exports the results to a CSV file.
+
+.DESCRIPTION
+    Connects to Microsoft Graph, retrieves all users in the tenant, and applies
+    a heuristic classification to distinguish internal members from B2B guests,
+    B2B members, and uncertain accounts. Results are written to a CSV file.
+
+.PARAMETER OutputPath
+    Path for the exported CSV file. Defaults to .\entra-user-classification.csv.
+
+.EXAMPLE
+    .\Invoke-EntraUserClassification.ps1
+
+.EXAMPLE
+    .\Invoke-EntraUserClassification.ps1 -OutputPath .\output\users.csv
+#>
 [CmdletBinding()]
 param(
-    [string]$OutputPath = './entra-user-classification.csv'
+    [string]$OutputPath = '.\entra-user-classification.csv'
 )
 
 function Get-IdentitySignal {

@@ -1,0 +1,26 @@
+
+# Script output
+*.csv
+*.docx
+
+# PowerShell module artifacts
+*.psm1.bak
+*.psd1.bak
+
+# Editor and IDE
+.vscode/
+*.code-workspace
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+
