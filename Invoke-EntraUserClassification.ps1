@@ -1,5 +1,5 @@
 #Requires -Modules Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Identity.DirectoryManagement
-# Version 1.0
+# Version 1.0.1
 
 <#
 .SYNOPSIS
@@ -37,25 +37,39 @@ function Get-IdentitySignal {
     $knownExternalIssuers = @(
         'google.com',
         'facebook.com',
-        'live.com'
+        'live.com',
+        'MicrosoftAccount',
+        'ExternalAzureAD',
+        'mail'
     )
 
+    $hasHost = $false
+    $hasExternal = $false
+    $hasUnknown = $false
     foreach ($identity in $Identities) {
         $issuer = $identity.Issuer
         if ([string]::IsNullOrWhiteSpace($issuer)) {
+            $hasUnknown = $true
             continue
         }
 
         if ($HostDomains -contains $issuer) {
+            $hasHost = $true
             continue
         }
 
-        if ($knownExternalIssuers -contains $issuer -or $issuer -match '^https?://' -or $issuer -match '\.') {
-            return 'External'
+        if ($knownExternalIssuers -contains $issuer -or $issuer -match '^https?://[^\s]+' -or $issuer -match '^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$') {
+            $hasExternal = $true
+        }
+        else {
+            $hasUnknown = $true
         }
     }
 
-    return 'Host'
+    if ($hasUnknown -or ($hasHost -and $hasExternal)) { return 'Unknown' }
+    if ($hasExternal) { return 'External' }
+    if ($hasHost) { return 'Host' }
+    return 'Unknown'
 }
 
 function Get-EntraObjectClassification {
